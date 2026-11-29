@@ -1057,7 +1057,7 @@ html.shutting #panel::after {
 }
 
 /* desktop only: the panel collapses and the buttons become tabs on the casing's side */
-@media (min-width: 701px) {
+@media (min-width: 701px) and (min-height: 501px) {
 
   /* keys keep their full size while the panel collapses, so they don't squash */
   #panel a,
@@ -1383,60 +1383,153 @@ html.dark .binder .sheet {
 
 /* ---------- 11. PHONES ---------- */
 
+/* portrait phones only: layout tweaks */
 @media (max-width: 700px) {
-  :root { --tuck: 0 -140px; }            /* keys sit below the screen, so slide up */
-
-  body {
-    padding: 12px 8px;
-  }
-
   h1,
-  .tagline {
-    letter-spacing: 0.08em;
+  .tagline { letter-spacing: 0.08em; }
+
+  .gallery { columns: 1; }
+  .card-grid { grid-template-columns: 1fr; }
+}
+
+/* portrait AND landscape phones (narrow or short): no monitor.
+   The page scrolls normally and the keys live in a drawer opened by the side tab. */
+@media (max-width: 700px), (max-height: 500px) {
+  :root { --drawer: 170px; }
+
+  body { padding: 0; }
+
+  /* monitor, bezel and glass disappear, so there is only one scroll */
+  #monitor,
+  .dark #monitor {
+    display: block;
+    max-width: none;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  #monitor {
-    flex-direction: column;
-    padding: 14px;
-    border-radius: 18px;
+  #monitor::before,
+  #monitor::after,
+  #bezel::before,
+  #bezel::after,
+  #osd { display: none; }
+
+  #bezel {
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   #page {
-    height: 70vh;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 12px 34px 12px 12px;      /* right padding keeps text clear of the tab */
   }
 
+  #screenflow {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  /* the panel becomes a drawer on the right edge */
   #panel {
-    width: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    box-sizing: border-box;
+    width: var(--drawer);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
     gap: 10px;
+    padding: 16px 14px;
+    overflow-y: auto;                  /* scrolls inside itself on short landscape screens */
+    background: linear-gradient(160deg, #e6e1d2 0%, #cdc7b4 100%);
+    border-left: 1px solid #9c9684;
+    border-radius: 18px 0 0 18px;
+    box-shadow: -6px 0 16px rgba(0, 0, 0, 0.3);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s 0.3s;
+  }
+
+  html.menu-open #panel {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.3s ease;
   }
 
   #panel a {
-    flex: 1 1 70px;
-    padding: 10px 4px;
-  }
-
-  #power,
-  .knob {
     flex: none;
+    padding: 12px 4px;
   }
 
-  .light {
-    display: none;
+  #panel::after,
+  .light { display: none; }
+
+  /* screen off: the keys stay usable inside the drawer */
+  html.off #panel a,
+  html.shutting #panel a,
+  html.off .controls,
+  html.shutting .controls {
+    translate: none;
+    visibility: visible;
   }
 
-  .gallery {
-    columns: 1;
+  /* the tab: a small bezel-coloured handle on the right edge */
+  #tab {
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 21;
+    width: 26px;
+    height: 74px;
+    margin-top: -37px;
+    padding: 0;
+    cursor: pointer;
+    background: linear-gradient(160deg, #e6e1d2 0%, #cdc7b4 100%);
+    border: 1px solid #9c9684;
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), -3px 3px 6px rgba(0, 0, 0, 0.3);
+    transition: right 0.3s ease;
   }
 
-  .card-grid {
-    grid-template-columns: 1fr;
+  /* three grip lines */
+  #tab::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    top: 50%;
+    height: 14px;
+    margin-top: -7px;
+    background: repeating-linear-gradient(to bottom, var(--ink) 0 2px, transparent 2px 6px);
+  }
+
+  html.menu-open #tab { right: var(--drawer); }
+
+  .dark #panel,
+  .dark #tab {
+    background: linear-gradient(160deg, #b8bcc2 0%, #8d9197 100%);
+    border-color: #4a4d52;
   }
 }
-
 
 /* ---------- 12. REDUCED MOTION ---------- */
 

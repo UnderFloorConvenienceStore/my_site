@@ -107,6 +107,23 @@
       });
     }
 
+        // ---- phones: the side tab opens and closes the menu drawer ----
+    var tab = document.getElementById('tab');
+    var drawer = document.getElementById('panel');
+    if (tab && drawer) {
+      function setMenu(open) {
+        root.classList.toggle('menu-open', open);
+        tab.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      tab.addEventListener('click', function () {
+        setMenu(!root.classList.contains('menu-open'));
+      });
+      // tapping the page outside the drawer closes it
+      document.addEventListener('click', function (e) {
+        if (root.classList.contains('menu-open') && !drawer.contains(e.target) && e.target !== tab) setMenu(false);
+      });
+    }
+
     // ---- links that change page: show the press, play the TV "channel change", then go ----
     var keys = document.querySelectorAll('#panel a, .drawers a, .back a');
     for (var i = 0; i < keys.length; i++) {
