@@ -1,3 +1,53 @@
+/* =========================================================
+   KAILLES WORKSHOP - style.css
+
+   CONTENTS
+    1. Variables & fonts
+    2. Base page
+    3. Monitor casing
+    4. Screen (bezel, glass, page, background canvases)
+    5. Side panel (power, knob, animation button, nav keys)
+    6. Screen content (header, marquee, footer)
+    7. Components (back button, drawers, cards, gallery,
+       lightbox, binder + shelf, guestbook)
+    8. Animations (boot, page change, power off, LED)
+    9. Powered-off state (everything that changes when off)
+   10. Dark mode
+   11. Phones
+   12. Reduced motion
+
+   Order matters in a few places: the powered-off rules come
+   before dark mode, and phones + reduced motion come last,
+   so they win when two rules are equally specific.
+   ========================================================= */
+
+
+/* ---------- 1. VARIABLES & FONTS ---------- */
+
+:root {
+  /* colours */
+  --ink: #192029;            /* outlines and dark text */
+  --blue: #5981f0;           /* header, focus rings */
+  --yellow: #ffe98a;         /* buttons, marquee */
+  --paper: #fffdf2;          /* button hover, sheets */
+  --mint: #97efa0;           /* power LED, screen dots */
+  --cap-top: #f1ede2;        /* plastic key gradient */
+  --cap-bottom: #cfc9b8;
+  --edge: #8d8776;           /* key shadows and borders */
+  --dim: #6a6a6a;            /* dark-mode borders */
+  --navy: #1f2a4a;           /* dark-mode header and buttons */
+  --gold: #b8a24a;           /* dark-mode drawers and tabs */
+  --dark-hover: #2b2b2b;
+  --glow: #9db8ff;           /* dark-mode links */
+
+  /* panel "tuck away" distances and side-button sizes */
+  --tuck: -170px 0;          /* desktop: keys slide left, into the screen */
+  --out: 14px;               /* how far the power button sticks out past the casing */
+  --side-w: 18px;            /* width of a button when it becomes a side tab */
+  --side-h: 34px;            /* height of a side tab */
+  --side-gap: 14px;          /* space between side tabs */
+}
+
 @font-face {
   font-family: 'LL Baguio';
   src: url('fonts/LL_BAGUIO.ttf') format('truetype');
@@ -12,6 +62,9 @@
   font-style: normal;
 }
 
+
+/* ---------- 2. BASE PAGE ---------- */
+
 body {
   font-family: 'Redaction 35', Georgia, serif;
   font-weight: 400;
@@ -22,9 +75,44 @@ body {
   transition: background 0.25s ease, color 0.25s ease;
 }
 
-/* ---------- MONITOR CASING ---------- */
+h1 {
+  font-family: 'LL Baguio', Helvetica, Arial, sans-serif;
+  font-synthesis: none;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+h2 {
+  font-family: 'Redaction 35', Georgia, serif;
+  font-synthesis: none;
+  font-weight: normal;
+  color: var(--ink);
+  border-bottom: 1px dotted var(--ink);
+}
+
+a {
+  color: var(--ink);
+}
+
+#main {
+  padding: 0 10px;
+}
+
+#main img,
+#main iframe {
+  max-width: 100%;
+}
+
+.small {
+  font-size: 0.8em;
+}
+
+
+/* ---------- 3. MONITOR CASING ---------- */
 
 #monitor {
+  position: relative;          /* lets the screws and badge sit in the corners */
   display: flex;
   gap: 18px;
   box-sizing: border-box;
@@ -42,16 +130,79 @@ body {
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* four screws, one in each corner */
+#monitor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14px 14px, #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 14px) 14px, #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
+    radial-gradient(circle at 14px calc(100% - 14px), #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px);
+}
+
+/* embossed badge under the screen: change the text in quotes to rename it */
+#monitor::after {
+  content: 'WORKSHOP-95';
+  position: absolute;
+  left: 50px;
+  bottom: 6px;
+  font-family: 'LL Baguio', Helvetica, Arial, sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: rgba(25, 32, 41, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+
+/* ---------- 4. SCREEN ---------- */
+
 /* the dark frame around the screen */
 #bezel {
+  position: relative;
+  z-index: 1;                  /* screen sits on top, so the keys slide behind it */
   flex: 1;
   min-width: 0;
   padding: 12px;
+  overflow: hidden;
   background: #1b1f24;
   border-radius: 16px;
   box-shadow:
     inset 0 0 12px #000,
     0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* glass over the screen: edge vignette + scanlines + shine */
+#bezel::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  border-radius: 8px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(to bottom,
+      rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 1px,
+      transparent 1px, transparent 3px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 35%);
+}
+
+/* static noise layer: a flash of static as a new page arrives */
+#bezel::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: static-in 0.3s ease-out;
 }
 
 /* the screen itself: content scrolls in here */
@@ -65,9 +216,39 @@ body {
   padding: 10px;
   box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.25);
   transition: background 0.25s ease;
+  animation: boot 0.25s ease-out;
 }
 
-/* ---------- SIDE PANEL (NAV BUTTONS) ---------- */
+/* background flow animation: blue behind the monitor, green on the screen */
+#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;                 /* behind everything */
+  image-rendering: pixelated;
+  opacity: 0.7;                /* keeps text readable */
+}
+
+#screenflow {
+  position: absolute;
+  inset: 12px;                 /* same as the bezel padding, so it sits exactly on the screen */
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  border-radius: 8px;          /* matches #page */
+  z-index: 1;                  /* above the black #page */
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;                  /* only visible while the screen is off */
+}
+
+.noflow #bg,
+.noflow #screenflow {
+  display: none;
+}
+
+
+/* ---------- 5. SIDE PANEL ---------- */
 
 #panel {
   width: 112px;
@@ -79,70 +260,48 @@ body {
   padding-top: 6px;
 }
 
+/* speaker grille at the bottom of the panel */
+#panel::after {
+  content: '';
+  margin-top: auto;
+  height: 70px;
+  border-radius: 8px;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1.6px, transparent 2.2px) 0 0 / 9px 9px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* power LED */
 .light {
   align-self: flex-end;
   width: 10px;
   height: 10px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #97efa0;
-  box-shadow: 0 0 6px #97efa0, inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  background: var(--mint);
+  box-shadow: 0 0 6px var(--mint), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
 }
 
-.knob {
-  align-self: center;
-  width: 38px;
-  height: 38px;
+/* light mode: the LED flickers now and then */
+html:not(.dark):not(.off):not(.shutting) .light {
+  animation: led-flicker 6s linear infinite;
+}
+
+/* dark mode: the LED breathes slowly */
+html.dark:not(.off):not(.shutting) .light {
+  animation: led-pulse 3.5s ease-in-out infinite;
+}
+
+/* the knob + animation button, side by side */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin-bottom: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f3efe3, #b9b3a0);
-  border: 1px solid #8d8776;
-  box-shadow: 0 3px 0 #8d8776, 0 5px 6px rgba(0, 0, 0, 0.3);
-  position: relative;
-  cursor: pointer;
-  padding: 0;
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
 
-.knob::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 5px;
-  width: 2px;
-  height: 11px;
-  margin-left: -1.5px;
-  background: #a62a22;
-  border-radius: 2px;
-  transition: background 0.2s ease;
-}
-
-.knob:hover {
-  background: radial-gradient(circle at 35% 30%, #fbf9f2, #cfc9b8);
-}
-
-/* knob held/pressed: depresses and red line turns black */
-.knob:active,
-.knob.pressed {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8d8776, inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.knob:active::after,
-.knob.pressed::after {
-  background: #000;
-}
-
-/* when dark mode is on, the knob's line stays black */
-.dark .knob::after {
-  background: #000;
-}
-
-.knob:focus-visible {
-  outline: 3px solid #5981f0;
-  outline-offset: 3px;
-}
-
+/* keys: nav links, power button, knob and animation button share this look */
 #panel a {
   display: block;
   padding: 14px 4px;
@@ -150,12 +309,12 @@ body {
   font-family: 'Redaction 35', Helvetica, Arial, sans-serif;
   font-size: 0.65rem;
   letter-spacing: 0.06em;
-  color: #192029;
+  color: var(--ink);
   text-decoration: none;
-  background: linear-gradient(#f1ede2, #cfc9b8);
-  border: 1px solid #8d8776;
+  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  border: 1px solid var(--edge);
   border-radius: 7px;
-  box-shadow: 0 4px 0 #8d8776, 0 6px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 0 var(--edge), 0 6px 6px rgba(0, 0, 0, 0.3);
 }
 
 #panel a:hover {
@@ -167,19 +326,174 @@ body {
 #panel a[aria-current="page"] {
   transform: translateY(3px);
   background: linear-gradient(#c6c0ae, #d6d0bf);
-  box-shadow: 0 1px 0 #8d8776, inset 0 2px 5px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 0 var(--edge), inset 0 2px 5px rgba(0, 0, 0, 0.3);
 }
 
-#panel a:focus-visible {
-  outline: 3px solid #5981f0;
+.knob:focus-visible,
+#panel a:focus-visible,
+#power:focus-visible,
+#fx:focus-visible {
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 
-/* ---------- SCREEN CONTENT ---------- */
+/* -- power button -- */
+
+#power {
+  position: relative;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 var(--edge), 0 5px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* the power symbol: a ring with a gap... */
+#power::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+}
+
+/* ...and a stem */
+#power::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 2px;
+  height: 9px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+#power:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* -- dark mode knob -- */
+
+.knob {
+  position: relative;
+  box-sizing: border-box;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3efe3, #b9b3a0);
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px 0 var(--edge), 0 5px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+/* the red indicator line */
+.knob::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 3px;
+  height: 11px;
+  margin-left: -1.5px;
+  background: #a62a22;
+  border-radius: 2px;
+  transition: background 0.2s ease;
+}
+
+.knob:hover {
+  background: radial-gradient(circle at 35% 30%, #fbf9f2, #cfc9b8);
+}
+
+/* held/pressed: depresses and the red line turns black */
+.knob:active,
+.knob.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.knob:active::after,
+.knob.pressed::after,
+.dark .knob::after {
+  background: #000;
+}
+
+/* -- background animation button (the infinity symbol) -- */
+
+#fx {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0 0 2px;            /* the 2px nudges the symbol up so it looks centred */
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--blue);          /* blue = animation on */
+  background: radial-gradient(circle at 35% 30%, #f3efe3, #b9b3a0);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--edge), 0 5px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease;
+}
+
+#fx:hover {
+  background: radial-gradient(circle at 35% 30%, #fbf9f2, #cfc9b8);
+}
+
+#fx:active,
+#fx.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+#fx[aria-pressed="false"] {
+  color: #4a463c;              /* soft dark = animation off */
+}
+
+.inf-icon {
+  width: 17px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.15s;
+}
+
+/* panel keys slide away (see section 9), so give them something to animate */
+#panel a,
+.controls,
+#panel::after {
+  transition: translate 0.45s ease 0.15s, visibility 0s 0s;
+}
+
+
+/* ---------- 6. SCREEN CONTENT ---------- */
 
 #header {
   text-align: center;
-  background: #5981f0;
+  background: var(--blue);
   color: #fafafa;
   padding: 15px;
   overflow-wrap: anywhere;
@@ -189,14 +503,6 @@ body {
   color: #fafafa;
   margin: 0;
   font-size: clamp(1rem, 6vw, 2rem);
-}
-
-h1 {
-  font-family: 'LL Baguio', Helvetica, Arial, sans-serif;
-  font-synthesis: none;
-  font-weight: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
 }
 
 .tagline {
@@ -211,541 +517,58 @@ h1 {
 }
 
 marquee {
-  background: #ffe98a;
-  border: 1px dashed #192029;
+  background: var(--yellow);
+  border: 1px dashed var(--ink);
   padding: 4px;
   margin: 10px 0;
   font-family: monospace;
 }
 
-#main {
-  padding: 0 10px;
-}
-
-h2 {
-  font-family: 'Redaction 35', Georgia, serif;
-  font-synthesis: none;
-  font-weight: normal;
-  color: #192029;
-  border-bottom: 1px dotted #192029;
-}
-
-a {
-  color: #192029;
-}
-
-
-/*galley*/
-
-#main img, #main iframe {
-  max-width: 100%;
-}
-
-.gallery {
-  columns: 2;
-  column-gap: 24px;
-}
-
-.gallery figure {
-  break-inside: avoid;
-  margin: 0 0 24px 0;
-  padding: 10px;
-  background: #fff;
-  border: 1px solid #192029;
-  box-shadow: 3px 3px 0 #192029;
-}
-
-.gallery img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.gallery figcaption {
-  font-family: monospace;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  margin-top: 8px;
-}
-
-html.dark .gallery figure {
-  background: #111;
-  border-color: #6a6a6a;
-  box-shadow: 3px 3px 0 #6a6a6a;
-}
-
 #footer {
   text-align: center;
   font-size: 0.8em;
-  border-top: 1px solid #192029;
+  border-top: 1px solid var(--ink);
   margin-top: 15px;
 }
 
-/* ---------- ARCHIVE TABS ---------- */
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 0 14px 0;
-  padding: 0;
-  border-bottom: 1px solid #192029;
-  list-style: none;
-}
+/* ---------- 7. COMPONENTS ---------- */
 
-.tabs li {
-  margin: 0;
-}
-
-.tabs a {
-  display: block;
-  padding: 6px 12px;
-  font-family: 'LL Baguio', Helvetica, Arial, sans-serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  text-transform: uppercase;
-  color: #192029;
-  background: #e3ded0;
-  border: 1px solid #192029;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  margin-bottom: -1px;
-}
-
-.tabs a:hover {
-  background: #f1ede2;
-}
-
-.tabs a[aria-current="page"] {
-  background: #ffffff;
-  font-weight: bold;
-  padding-bottom: 7px;
-}
-
-/* ---------- GUESTBOOK PAGE ---------- */
-
-.guestbook form {
-  margin: 0 0 15px 0;
-}
-
-.guestbook label {
-  display: block;
-  margin-top: 10px;
-}
-
-.guestbook input[type="text"],
-.guestbook textarea {
-  width: 100%;
-  box-sizing: border-box;
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 6px;
-  border: 1px solid #192029;
-  background: #fff;
-  color: inherit;
-}
-
-.guestbook button {
-  margin-top: 12px;
-  font-family: inherit;
-  font-size: 1rem;
-  padding: 6px 14px;
-  border: 1px solid #192029;
-  background: #dfe9f1;
-  color: #192029;
-  cursor: pointer;
-}
-
-.guestbook button:hover {
-  background: #fff;
-}
-
-.small {
-  font-size: 0.8em;
-}
-
-.entry {
-  border-bottom: 1px dotted #192029;
-  padding: 8px 0;
-}
-
-.entry p {
-  margin: 4px 0;
-}
+/* -- "back to archives" button and archive drawers (same look) -- */
 
 .back {
-  margin: 0 0 10px 0;
+  margin: 0 0 16px 0;
   font-size: 0.9em;
 }
 
-/* ---------- POWER BUTTON ---------- */
-
-#power {
-  position: relative;
-  align-self: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  cursor: pointer;
-  background: linear-gradient(#f1ede2, #cfc9b8);
-  border: 1px solid #8d8776;
+.back a,
+.drawers a {
+  color: #222;
+  text-decoration: none;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
   border-radius: 8px;
-  box-shadow: 0 3px 0 #8d8776, 0 5px 5px rgba(0, 0, 0, 0.3);
 }
 
-#power::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  box-sizing: border-box;
-  border: 2px solid #192029;
-  border-top-color: transparent;
-  border-radius: 50%;
+.back a:hover,
+.drawers a:hover {
+  background: var(--paper);
 }
 
-#power::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  width: 2px;
-  height: 9px;
-  margin-left: -1px;
-  border-radius: 3px;
-  background: #192029;
-}
-
-#power:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #8d8776, inset 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-#power:focus-visible {
-  outline: 3px solid #5981f0;
-  outline-offset: 3px;
-}
-
-/* ---------- SCREEN EFFECTS ---------- */
-
-#bezel {
-  position: relative;
-  overflow:hidden;
-}
-
-#bezel::after {
-    z-index: 2;
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border-radius: 8px;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(to bottom,
-      rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 1px,
-      transparent 1px, transparent 3px),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 35%);
-}
-
-/* boot-up: faster now (0.25s) */
-#page {
-  animation: boot 0.25s ease-out;
-}
-
-@keyframes boot {
-  0%   { transform: scale(0.6, 0.01); filter: brightness(3); }
-  45%  { transform: scale(1, 0.01);   filter: brightness(3); }
-  100% { transform: none;             filter: none; }
-}
-
-/* screen switched off with the power button */
-.off #page {
-  background: #0b0c0d;
-  box-shadow: none;
-  overflow: hidden;
-}
-
-.off #page > * {
-  visibility: hidden;
-}
-
-.off #bezel::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 35%);
-}
-
-.off .light {
-  background: #4a4f4a;
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #page {
-    animation: none;
-  }
-}
-
-/* ---------- DARK MODE ---------- */
-
-/* whole web page behind the monitor */
-.dark body {
-  background: #000000;
-  color: #d8d8d8;
-}
-
-/* monitor casing goes silvery grey */
-.dark #monitor {
-  background: linear-gradient(160deg, #b8bcc2 0%, #8d9197 100%);
-  border-color: #4a4d52;
-  box-shadow:
-  inset 0 2px 0 rgba(255, 255, 255, 0.55),
-  inset 0 -6px 10px rgba(0, 0, 0, 0.25),
-  0 10px 0 #5f6368,
-  0 16px 24px rgba(0, 0, 0, 0.6);
-}
-
-/* the screen content goes black */
-.dark #page {
-  background: #000000;
-  color: #d8d8d8;
-}
-
-.dark #page h1,
-.dark #page h2 {
-  color: #e8e8e8;
-}
-
-.dark #page h2 {
-  border-bottom-color: #6a6a6a;
-}
-
-.dark #page a {
-  color: #9db8ff;
-}
-
-.dark #page #footer {
-  border-top-color: #6a6a6a;
-}
-
-.dark #header {
-  background: #1f2a4a;
-}
-
-.dark marquee {
-  background: #3a3410;
-  border-color: #e8e8e8;
-  color: #f0e6a0;
-}
-
-.dark .tabs {
-  border-bottom-color: #6a6a6a;
-}
-
-.dark .tabs a {
-  color: #d8d8d8;
-  background: #1a1a1a;
-  border-color: #6a6a6a;
-}
-
-.dark .tabs a:hover {
-  background: #2a2a2a;
-}
-
-.dark .tabs a[aria-current="page"] {
-  background: #000000;
-  color: #ffffff;
-}
-
-.dark .guestbook input[type="text"],
-.dark .guestbook textarea {
-  background: #111;
-  color: #e8e8e8;
-  border-color: #6a6a6a;
-}
-
-.dark .guestbook button {
-  background: #1f2a4a;
-  color: #e8e8e8;
-  border-color: #6a6a6a;
-}
-
-.dark .guestbook button:hover {
-  background: #2a3a5a;
-}
-
-.dark .entry {
-  border-bottom-color: #6a6a6a;
-}
-
-/* ---------- PHONES ---------- */
-
-@media (max-width: 700px) {
-  body {
-    padding: 12px 8px;
-  }
-
-  .controls { margin: 0; }
-
-  .gallery { columns: 1; }
-
-  h1, .tagline {
-    letter-spacing: 0.08em;
-  }
-
-  #monitor {
-    flex-direction: column;
-    padding: 14px;
-    border-radius: 18px;
-  }
-
-  #page {
-    height: 70vh;
-  }
-
-  #panel {
-    width: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-  }
-
-  .light {
-    display: none;
-  }
-
-  .knob {
-    display: block;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    margin: 0;
-  }
-
-  #power {
-    flex: none;
-  }
-
-  #panel a {
-    flex: 1 1 70px;
-    padding: 10px 4px;
-  }
-}
-
-/* ---- Shelf (books and films) ---- */
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 20px;
-}
-
-.item .cover {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  box-sizing: border-box;
-  object-fit: cover;
-  border: 1px solid #192029;
-  box-shadow: 3px 3px 0 #192029;
-  background: #dfe9f1;
-  font-family: monospace;
-  font-size: 0.7rem;
-  text-align: center;
-}
-
-.item p {
-  margin: 4px 0 0 0;
-}
-
-.item-title {
-  margin-top: 10px !important;
-  font-weight: bold;
-}
-
-.item-by,
-.item-meta,
-.item-note {
-  font-family: monospace;
+.back a {
+  display: inline-block;
+  padding: 4px 12px;
   font-size: 0.75rem;
-  line-height: 1.4;
+  letter-spacing: 0.06em;
+  box-shadow: 0 3px 0 var(--ink);
 }
 
-html.dark .item .cover {
-  background: #1f2a4a;
-  border-color: #6a6a6a;
-  box-shadow: 3px 3px 0 #6a6a6a;
+.back a:active,
+.back a.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
 }
 
-@media (max-width: 700px) {
-  .binder label { padding: 4px 8px; }
-}
-
-/* ---- Binder (horizontal tabs) ---- */
-.binder {
-  display: grid;
-  grid-template-columns: repeat(4, auto) 1fr;  /* 4 tabs + filler */
-  margin: 1em 0;
-  text-align: left;
-}
-
-/* hide the radios but keep them keyboard-focusable */
-.binder input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.binder label {
-  grid-row: 1;
-  padding: 4px 18px;
-  cursor: pointer;
-  font-weight: bold;
-  border: 2px solid currentColor;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  margin-right: 3px;
-  background: #ffe98a;              /* placeholder yellow */
-  color: #222;
-}
-
-.binder label:nth-of-type(1) { grid-column: 1; }
-.binder label:nth-of-type(2) { grid-column: 2; }
-.binder label:nth-of-type(3) { grid-column: 3; }
-.binder label:nth-of-type(4) { grid-column: 4; }
-
-.binder .sheet {
-  display: none;
-  grid-row: 2;
-  grid-column: 1 / -1;
-  padding: 12px 16px;
-  border: 2px solid currentColor;
-  background: #fffdf2;              /* placeholder paper colour */
-  color: #222;
-}
-
-/* active tab + its sheet */
-.binder input:checked + label {
-  background: #fffdf2;
-  position: relative;
-  top: 2px;                         /* tab "merges" into the sheet */
-}
-.binder input:checked + label + .sheet { display: block; }
-
-/* keyboard focus */
-.binder input:focus-visible + label { outline: 2px dashed currentColor; }
-
-/* dark mode */
-html.dark .binder label { background: #ffe98a; }
-html.dark .binder input:checked + label,
-html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
-
-/* ---- Archives drawer buttons ---- */
 .drawers {
   display: flex;
   flex-direction: column;
@@ -756,21 +579,13 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
 .drawers a {
   display: block;
   padding: 12px 16px;
-  color: #222;
-  text-decoration: none;
-  background: #ffe98a;
-  border: 2px solid #192029;
-  border-radius: 8px;
-  box-shadow: 0 4px 0 #192029;
+  box-shadow: 0 4px 0 var(--ink);
 }
 
-.drawers a:hover {
-  background: #fffdf2;
-}
-
-.drawers a:active {
+.drawers a:active,
+.drawers a.pressed {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #192029;
+  box-shadow: 0 1px 0 var(--ink);
 }
 
 .drawers strong {
@@ -782,19 +597,8 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
   font-size: 0.85rem;
 }
 
-.dark #page .drawers a {
-  color: #111;
-  background: #b8a24a;
-  border-color: #6a6a6a;
-  box-shadow: 0 4px 0 #6a6a6a;
-}
+/* -- cards (resume, projects, other documents) -- */
 
-.dark #page .drawers a:hover {
-  color: #eee;
-  background: #2b2b2b;
-}
-
-/* ---- Cards (resume, projects, other documents) ---- */
 .card {
   display: flex;
   flex-direction: column;
@@ -845,11 +649,11 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-decoration: none;
-  color: #192029;
-  background: linear-gradient(#f1ede2, #cfc9b8);
-  border: 1px solid #8d8776;
+  color: var(--ink);
+  background: linear-gradient(var(--cap-top), var(--cap-bottom));
+  border: 1px solid var(--edge);
   border-radius: 7px;
-  box-shadow: 0 3px 0 #8d8776;
+  box-shadow: 0 3px 0 var(--edge);
 }
 
 .card-view:hover {
@@ -858,7 +662,7 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
 
 .card-view:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #8d8776;
+  box-shadow: 0 1px 0 var(--edge);
 }
 
 /* project grid: 4 across, then 2, then 1 on phones */
@@ -877,63 +681,78 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
   .card-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 700px) {
-  .card-grid { grid-template-columns: 1fr; }
+/* -- photo gallery -- */
+
+.gallery {
+  columns: 2;
+  column-gap: 24px;
 }
 
-/* dark mode */
-.dark #page .card {
-  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(157, 184, 255, 0.1));
-  border-color: rgba(255, 255, 255, 0.3);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -4px 6px rgba(0, 0, 0, 0.4),
-    0 4px 0 rgba(255, 255, 255, 0.15);
+.gallery figure {
+  break-inside: avoid;
+  margin: 0 0 24px 0;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
-.dark #page a.card-view {
-  color: #192029;
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
+
+.gallery figcaption {
+  font-family: monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+
+/* -- photo lightbox (opens when a photo is clicked) -- */
 
 .lightbox {
   position: fixed;
-  inset: 0;                      /* stretch to all four screen edges */
-  background: rgba(0, 0, 0, 0.8); /* the darkening */
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
   opacity: 0;
-  pointer-events: none;          /* invisible and unclickable while closed */
+  pointer-events: none;        /* invisible and unclickable while closed */
   transition: opacity 0.25s ease;
   z-index: 1000;
 }
+
 .lightbox.open {
   opacity: 1;
   pointer-events: auto;
 }
 
 .lightbox-frame {
-  position: relative;            /* lets the X anchor to this frame */
-  margin: 0;
-  background: #fff;
-  padding: 16px 16px 56px;       /* thick bottom = polaroid look + room for X */
-  max-width: 92vw;
-  max-height: 92vh;
+  position: relative;          /* lets the X anchor to this frame */
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 16px 16px 56px;     /* thick bottom = polaroid look + room for X */
+  max-width: 92vw;
+  max-height: 92vh;
+  background: #fff;
   transform: scale(0.85);
   transition: transform 0.25s ease;
 }
+
 .lightbox.open .lightbox-frame {
-  transform: scale(1);           /* the "expand" animation */
+  transform: scale(1);
 }
 
 .lightbox-frame img {
-  max-width: 100%;
-  max-height: calc(92vh - 90px); /* leaves room for padding + caption */
-  object-fit: contain;
   display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 90px);
   margin: 0 auto;
+  object-fit: contain;
 }
 
 .lightbox-frame figcaption {
@@ -944,126 +763,206 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
 .lightbox-close {
   position: absolute;
   right: 10px;
-  bottom: 10px;                  /* sits in the thick bottom border */
+  bottom: 10px;                /* sits in the thick bottom border */
   width: 28px;
   height: 28px;
-  background: #c0392b;
-  color: #fff;
-  border: 2px outset #e57368;    /* bevel to match your buttons */
-  cursor: pointer;
+  padding: 0;
   font-size: 18px;
   line-height: 1;
-  padding: 0;
+  color: #fff;
+  background: #c0392b;
+  border: 2px outset #e57368;
+  cursor: pointer;
 }
+
 .lightbox-close:active {
   border-style: inset;
 }
 
-#bg {
-  position: fixed;
-  inset: 0;               /* stretch to all four edges */
-  width: 100%;
-  height: 100%;
-  z-index: -1;            /* behind everything */
-  image-rendering: pixelated;
-  opacity: 0.7;          /* keeps text readable */
+/* -- binder (horizontal tabs on the Shelf page) -- */
+
+.binder {
+  display: grid;
+  grid-template-columns: repeat(4, auto) 1fr;   /* 4 tabs + filler */
+  margin: 1em 0;
+  text-align: left;
 }
 
-#screenflow {
+/* hide the radios but keep them keyboard-focusable */
+.binder input {
   position: absolute;
-  inset: 12px;                      /* same as the bezel padding, so it sits exactly on the screen */
-  width: calc(100% - 24px);
-  height: calc(100% - 24px);
-  border-radius: 8px;               /* matches #page */
-  z-index: 1;                       /* above the black #page */
-  image-rendering: pixelated;
-  pointer-events: none;
   opacity: 0;
-
-}
-.off #screenflow {
-  opacity: 1;
-  transition: opacity 1.5s ease 0.02s;   /* fade in after shutdown */
+  pointer-events: none;
 }
 
-
-.controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.controls .knob { margin: 0; }
-
-#fx {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0 0 2px;                  /* the 2px nudges the symbol up so it looks centred */
+.binder label {
+  grid-row: 1;
+  padding: 4px 18px;
+  margin-right: 3px;
   cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-  color: #5981f0;                    /* blue = animation on */
-  background: radial-gradient(circle at 35% 30%, #f3efe3, #b9b3a0);
-  border: 1px solid #8d8776;
-  border-radius: 50%;                /* makes it a circle */
-  box-shadow: 0 3px 0 #8d8776, 0 5px 6px rgba(0, 0, 0, 0.3);
-  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: #222;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  transition: background 0.15s ease, transform 0.1s ease;
 }
 
-#fx:hover {
-  background: radial-gradient(circle at 35% 30%, #fbf9f2, #cfc9b8);
+.binder label:nth-of-type(1) { grid-column: 1; }
+.binder label:nth-of-type(2) { grid-column: 2; }
+.binder label:nth-of-type(3) { grid-column: 3; }
+.binder label:nth-of-type(4) { grid-column: 4; }
+
+.binder label:hover {
+  background: var(--paper);
 }
 
-#fx:active,
-#fx.pressed {                        /* pressed in only while clicked */
+.binder label:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #8d8776, inset 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-#fx[aria-pressed="false"] {
-  color: #4a463c;                    /* soft dark = animation off */
+.binder .sheet {
+  display: none;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+  padding: 12px 16px;
+  color: #222;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 0 8px 8px 8px;
+  box-shadow: 0 4px 0 var(--ink);               /* same chunky bottom edge as the drawers */
 }
 
-#fx:focus-visible {
-  outline: 3px solid #5981f0;
-  outline-offset: 3px;
+/* active tab + its sheet */
+.binder input:checked + label {
+  position: relative;
+  top: 2px;                                     /* tab "merges" into the sheet */
+  background: var(--paper);
 }
 
-.noflow #bg,
-.noflow #screenflow { display: none; }
-/* =========================================================
-   ADDITIONS - paste at the very END of style.css
-   (later rules win, so these override earlier ones safely)
-   ========================================================= */
-
-/* ---------- 1. SCREEN GLASS: curved-corner vignette ---------- */
-/* same scanlines + shine as before, plus a soft dark edge. Change 0.22 for stronger/weaker. */
-#bezel::after {
-  background:
-    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.22) 100%),
-    repeating-linear-gradient(to bottom,
-      rgba(0, 0, 0, 0.07) 0, rgba(0, 0, 0, 0.07) 1px,
-      transparent 1px, transparent 3px),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 35%);
+.binder input:checked + label + .sheet {
+  display: block;
 }
 
-/* ---------- 2. TV PAGE CHANGE ---------- */
+.binder input:focus-visible + label {
+  outline: 2px dashed currentColor;
+}
 
-/* static noise layer, sits over the screen. Invisible normally. */
-#bezel::before {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border-radius: 8px;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: static-in 0.3s ease-out;      /* a flash of static as a new page arrives */
+/* -- shelf (books and films) -- */
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px;
+}
+
+.item .cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  box-sizing: border-box;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: #dfe9f1;
+  font-family: monospace;
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.item p {
+  margin: 4px 0 0 0;
+}
+
+.item-title {
+  margin-top: 10px !important;
+  font-weight: bold;
+}
+
+.item-by,
+.item-meta,
+.item-note {
+  font-family: monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+/* -- guestbook -- */
+
+.guestbook form {
+  margin: 0 0 15px 0;
+}
+
+.guestbook label {
+  display: block;
+  margin-top: 10px;
+}
+
+.guestbook input[type="text"],
+.guestbook textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 6px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: inherit;
+}
+
+.guestbook button {
+  margin-top: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  background: #dfe9f1;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.guestbook button:hover {
+  background: #fff;
+}
+
+.entry {
+  border-bottom: 1px dotted var(--ink);
+  padding: 8px 0;
+}
+
+.entry p {
+  margin: 4px 0;
+}
+
+
+/* ---------- 8. ANIMATIONS ---------- */
+
+/* boot-up: the screen opens from a bright line */
+@keyframes boot {
+  0%   { transform: scale(0.6, 0.01); filter: brightness(3); }
+  45%  { transform: scale(1, 0.01);   filter: brightness(3); }
+  100% { transform: none;             filter: none; }
+}
+
+/* leaving a page: the boot animation in reverse + static */
+@keyframes shutdown {
+  0%   { transform: none;             filter: none; }
+  60%  { transform: scale(1, 0.01);   filter: brightness(3); }
+  100% { transform: scale(0.6, 0.01); filter: brightness(3); }
+}
+
+html.leaving #page {
+  animation: shutdown 0.25s ease-in forwards;
+}
+
+html.leaving #bezel::before {
+  animation: static-out 0.3s ease-in forwards;
 }
 
 @keyframes static-in {
@@ -1077,253 +976,64 @@ html.dark .binder .sheet { background: #2b2b2b; color: #eee; }
   100% { opacity: 0.55; }
 }
 
-/* leaving a page: screen collapses to a bright line (the boot animation in reverse) + static */
-html.leaving #page {
-  animation: shutdown 0.25s ease-in forwards;
-}
-
-html.leaving #bezel::before {
-  animation: static-out 0.3s ease-in forwards;
-}
-
-@keyframes shutdown {
-  0%   { transform: none;               filter: none; }
-  60%  { transform: scale(1, 0.01);     filter: brightness(3); }
-  100% { transform: scale(0.6, 0.01);   filter: brightness(3); }
-}
-
-/* no static on a powered-off screen */
-.off #bezel::before {
-  display: none;
-}
-
-/* ---------- 4. POWER OFF: CRT shutdown + fading LED ---------- */
+/* power button: full CRT shutdown + fading LED */
 html.shutting #page {
   animation: crt-off 0.65s ease-in forwards;
 }
 
 @keyframes crt-off {
-  0%   { transform: none;                filter: brightness(1); opacity: 1; }
-  45%  { transform: scale(1, 0.01);      filter: brightness(4); opacity: 1; }
-  80%  { transform: scale(0.05, 0.01);   filter: brightness(6); opacity: 1; }
-  100% { transform: scale(0, 0);         filter: brightness(6); opacity: 0; }
+  0%   { transform: none;              filter: brightness(1); opacity: 1; }
+  45%  { transform: scale(1, 0.01);    filter: brightness(4); opacity: 1; }
+  80%  { transform: scale(0.05, 0.01); filter: brightness(6); opacity: 1; }
+  100% { transform: scale(0, 0);       filter: brightness(6); opacity: 0; }
 }
 
-.light {
-  transition: background 0.4s ease, box-shadow 0.4s ease;
-}
-
-html.shutting .light {
-  background: #4a4f4a;
-  box-shadow: none;
-}
-
-/* ---------- 5. DARK MODE: phosphor glow ---------- */
-.dark #page {
-  text-shadow: 0 0 5px rgba(157, 184, 255, 0.25);
-}
-
-.dark #page h1,
-.dark #page h2 {
-  text-shadow: 0 0 8px rgba(157, 184, 255, 0.45);
-}
-
-/* power LED breathes slowly in dark mode (not while off) */
-@keyframes led-pulse {
-  0%, 100% { box-shadow: 0 0 6px #97efa0, inset 0 1px 1px rgba(255, 255, 255, 0.7); }
-  50%      { box-shadow: 0 0 11px #97efa0, 0 0 3px #97efa0, inset 0 1px 1px rgba(255, 255, 255, 0.7); }
-}
-
-html.dark:not(.off):not(.shutting) .light {
-  animation: led-pulse 3.5s ease-in-out infinite;
-}
-
-/* ---------- 6. CASING DETAILS ---------- */
-#monitor {
-  position: relative;        /* lets the details below sit in the casing's corners */
-}
-
-/* four screws, one in each corner */
-#monitor::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 14px 14px, #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
-    radial-gradient(circle at calc(100% - 14px) 14px, #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
-    radial-gradient(circle at 14px calc(100% - 14px), #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px),
-    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), #b4ae9c 0 2.5px, #7a7464 3px 4px, transparent 4.5px);
-}
-
-/* embossed badge under the screen: change the text in quotes to rename it */
-#monitor::after {
-  content: 'WORKSHOP-95';
-  position: absolute;
-  left: 50px;
-  bottom: 6px;
-  font-family: 'LL Baguio', Helvetica, Arial, sans-serif;
-  font-size: 0.6rem;
-  letter-spacing: 0.25em;
-  color: rgba(25, 32, 41, 0.55);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-  pointer-events: none;
-}
-
-/* speaker grille at the bottom of the side panel */
-#panel::after {
-  content: '';
-  margin-top: auto;
-  height: 70px;
-  border-radius: 8px;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.4) 1.6px, transparent 2.2px) 0 0 / 9px 9px;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
-}
- margin-right: auto;
-@media (max-width: 700px) {
-  #monitor::after,
-  #panel::after {
-    display: none;
-  }
-}
-
-/* ---------- 7. BINDER TABS now match the Archives drawer buttons ---------- */
-.binder label {
-  border-color: #192029;
-  border-radius: 8px 8px 0 0;
-  letter-spacing: 0.06em;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
-  transition: background 0.15s ease, transform 0.1s ease;
-}
-
-.binder label:hover {
-  background: #fffdf2;
-}
-
-.binder label:active {
-  transform: translateY(2px);
-}
-
-.binder .sheet {
-  margin-bottom: 4px;
-  border-color: #192029;
-  border-radius: 0 8px 8px 8px;
-  box-shadow: 0 4px 0 #192029;     /* same chunky bottom edge as the drawers */
-}
-
-/* dark mode: same muted gold as the drawers */
-html.dark .binder label {
-  background: #b8a24a;
-  color: #111;
-  border-color: #6a6a6a;
-}
-
-html.dark .binder label:hover {
-  background: #2b2b2b;
-  color: #eee;
-}
-
-html.dark .binder .sheet {
-  border-color: #6a6a6a;
-  box-shadow: 0 4px 0 #6a6a6a;
-}
-
-/* ---------- 8. "BACK TO ARCHIVES" as a small drawer-style button ---------- */
-.back {
-  margin: 0 0 16px 0;
-}
-
-.back a {
-  display: inline-block;
-  padding: 4px 12px;
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-decoration: none;
-  color: #222;
-  background: #ffe98a;
-  border: 2px solid #192029;
-  border-radius: 8px;
-  box-shadow: 0 3px 0 #192029;
-}
-
-.back a:hover {
-  background: #fffdf2;
-}
-
-.back a:active,
-.back a.pressed {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #192029;
-}
-
-.dark #page .back a {
-  color: #111;
-  background: #b8a24a;
-  border-color: #6a6a6a;
-  box-shadow: 0 3px 0 #6a6a6a;
-}
-
-.dark #page .back a:hover {
-  color: #eee;
-  background: #2b2b2b;
-}
-
-.dark #page .back a:active,
-.dark #page .back a.pressed {
-  box-shadow: 0 1px 0 #6a6a6a;
-}
-
-/* drawers: show the press while the page change plays */
-.drawers a.pressed {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #192029;
-}
-
-.dark #page .drawers a.pressed {
-  box-shadow: 0 1px 0 #6a6a6a;
-}
-
-/* ---------- 9. LESS MOTION: switch the new animations off ---------- */
-@media (prefers-reduced-motion: reduce) {
-  #bezel::before,
-  #osd,
-  html.dark:not(.off):not(.shutting) .light {
-    animation: none;
-  }
-}
-
-/* light mode: the power LED flickers now and then */
 @keyframes led-flicker {
   0%, 91%, 93%, 96%, 100% { opacity: 1; }
   92%                     { opacity: 0.45; }
   95%                     { opacity: 0.7; }
 }
 
-html:not(.dark):not(.off):not(.shutting) .light {
-  animation: led-flicker 6s linear infinite;
+@keyframes led-pulse {
+  0%, 100% { box-shadow: 0 0 6px var(--mint), inset 0 1px 1px rgba(255, 255, 255, 0.7); }
+  50%      { box-shadow: 0 0 11px var(--mint), 0 0 3px var(--mint), inset 0 1px 1px rgba(255, 255, 255, 0.7); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html:not(.dark):not(.off):not(.shutting) .light {
-    animation: none;
-  }
+
+/* ---------- 9. POWERED-OFF STATE ---------- */
+/* html.off = screen is off. html.shutting = the 0.65s shutdown animation is playing. */
+
+/* black screen, hidden content, no static, grey LED, flow canvas shows through */
+.off #page {
+  background: #0b0c0d;
+  box-shadow: none;
+  overflow: hidden;
 }
 
-/* ---------- 8. PANEL TUCKS INTO THE SCREEN WHEN POWERED OFF ---------- */
-
-html { --tuck: -170px 0; }          /* desktop: slide left, into the screen */
-
-#bezel { z-index: 1; }              /* screen sits on top, so the keys slide behind it */
-
-/* normal state: keys slide back out (short wait so the boot flash plays first) */
-#panel a,
-.controls,
-#panel::after {
-  transition: translate 0.45s ease 0.15s, visibility 0s 0s;
+.off #page > * {
+  visibility: hidden;
 }
 
-/* off (and the moment the shutdown animation starts): keys tuck away */
+.off #bezel::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 35%);
+}
+
+.off #bezel::before {
+  display: none;
+}
+
+.off .light,
+html.shutting .light {
+  background: #4a4f4a;
+  box-shadow: none;
+}
+
+.off #screenflow {
+  opacity: 1;
+  transition: opacity 1.5s ease 0.02s;   /* fade in after shutdown */
+}
+
+/* keys tuck away (the moment shutdown starts, and while off) */
 html.off #panel a,
 html.off .controls,
 html.off #panel::after,
@@ -1331,24 +1041,12 @@ html.shutting #panel a,
 html.shutting .controls,
 html.shutting #panel::after {
   translate: var(--tuck);
-  visibility: hidden;               /* can't be clicked or tabbed to once hidden */
+  visibility: hidden;                    /* can't be clicked or tabbed to once hidden */
   transition: translate 0.45s ease, visibility 0s 0.45s;
 }
 
-@media (max-width: 700px) {
-  html { --tuck: 0 -140px; }        /* phone: keys sit below the screen, so slide up */
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #panel a,
-  .controls,
-  #panel::after { transition: none !important; }
-}
-
-/* ---------- 9. BEZEL FILLS THE CASING; POWER BUTTON POKES OUT OF THE SIDE (desktop only) ---------- */
+/* desktop only: the panel collapses and the buttons become tabs on the casing's side */
 @media (min-width: 701px) {
-
-  html { --out: 14px; }                 /* how far the button sticks out past the casing */
 
   /* keys keep their full size while the panel collapses, so they don't squash */
   #panel a,
@@ -1362,32 +1060,22 @@ html.shutting #panel::after {
     transition: width 0.45s ease 0.15s, margin-left 0.45s ease 0.15s;
   }
 
-  #power {
-    transition: translate 0.45s ease 0.15s;
-  }
-
-  /* off: the panel collapses to nothing and the bezel fills the casing */
   html.off #panel,
   html.shutting #panel {
     width: 0;
-    margin-left: -18px;                 /* cancels the 18px gap, so the rim is an even 26px */
+    margin-left: -18px;                  /* cancels the 18px gap, so the rim is an even 26px */
     transition: width 0.45s ease, margin-left 0.45s ease;
   }
 
-  /* the power button slides out to the casing's edge */
-  html.off #power,
-  html.shutting #power {
-    translate: calc(10px + var(--out)) 0;
-    transition: translate 0.45s ease;
+  /* the knob and animation button stay visible (undoes the tuck above) */
+  html.off .controls,
+  html.shutting .controls {
+    translate: 0 0;
+    visibility: visible;
   }
-}
 
-/* ---------- 10. POWER BUTTON BECOMES A SIDE BUTTON WHEN OFF (desktop only) ---------- */
-@media (min-width: 701px) {
+  /* -- normal state: how everything changes back when the screen turns on -- */
 
-  html { --side-w: 18px; }            /* how wide the side button is */
-
-  /* normal state: how it changes back when the screen turns on */
   #power {
     transition:
       translate 0.45s ease 0.15s,
@@ -1397,20 +1085,84 @@ html.shutting #panel::after {
   }
 
   #power::before { transition: opacity 0.25s ease 0.15s; }
-  #power::after  { transition: top 0.45s ease 0.15s, height 0.45s ease 0.15s; }
 
-  /* off: the button narrows into a tab on the casing's side */
+  #power::after {
+    transition: top 0.45s ease 0.15s, height 0.45s ease 0.15s;
+  }
+
+  .knob,
+  #fx {
+    transition:
+      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
+      translate 0.45s ease 0.15s, width 0.45s ease 0.15s, height 0.45s ease 0.15s,
+      border-radius 0.45s ease 0.15s, font-size 0.25s ease 0.15s;
+  }
+
+    .knob::after {
+    transition:
+      background 0.2s ease, top 0.45s ease 0.15s, height 0.45s ease 0.15s,
+      width 0.45s ease 0.15s, margin-left 0.45s ease 0.15s, border-radius 0.45s ease 0.15s;
+  }
+
+  #fx { position: relative; }            /* so its grip line can sit inside it */
+
+  /* the infinity button's grip line (hidden until it's a side tab) */
+  #fx::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 14px;
+    margin: -7px 0 0 -1px;
+    background: currentColor;            /* blue = animation on, black = off */
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .inf-icon {
+    transition: opacity 0.25s ease 0.15s, stroke 0.15s;
+  }
+
+  /* -- off: power button, knob and animation button narrow into side tabs -- */
+
   html.off #power,
   html.shutting #power {
     width: var(--side-w);
-    border-radius: 3px 8px 8px 3px;       /* tucked side stays squarer, outer end rounded */
+    border-radius: 3px 8px 8px 3px;      /* tucked side stays squarer, outer end rounded */
     translate: calc(27px - var(--side-w) / 2 + var(--out)) 0;
-    box-shadow: 3px 0 0 #8d8776, 5px 2px 5px rgba(0, 0, 0, 0.3);   /* its thickness is on the right now */
+    box-shadow: 3px 0 0 var(--edge), 5px 2px 5px rgba(0, 0, 0, 0.3);   /* thickness is on the right now */
     transition:
       translate 0.45s ease,
       width 0.45s ease,
       border-radius 0.45s ease,
       box-shadow 0.12s ease;
+  }
+
+  html.off .knob,
+  html.shutting .knob,
+  html.off #fx,
+  html.shutting #fx {
+    width: var(--side-w);
+    height: var(--side-h);
+    border-radius: 3px 8px 8px 3px;
+    box-shadow: 3px 0 0 var(--edge), 5px 2px 5px rgba(0, 0, 0, 0.3);
+    transition:
+      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
+      translate 0.45s ease, width 0.45s ease, height 0.45s ease,
+      border-radius 0.45s ease, font-size 0.25s ease;
+  }
+
+  /* ...and slide out to the casing's edge, stacked under the power button */
+  html.off .knob,
+  html.shutting .knob {
+    translate: calc(var(--out) - 24px) 0;
+  }
+
+  html.off #fx,
+  html.shutting #fx {
+    translate: calc(var(--out) - 34px - var(--side-w)) calc(var(--side-h) + var(--side-gap));
+    font-size: 0;                        /* the infinity symbol shrinks away */
   }
 
   /* the power symbol's ring fades out and its stem stretches into a grip line */
@@ -1427,105 +1179,17 @@ html.shutting #panel::after {
     transition: top 0.45s ease, height 0.45s ease;
   }
 
-  /* pressed: pushes in toward the screen (left) instead of down */
-  html.off #power:active {
-    transform: translateX(-2px);
-    box-shadow: 1px 0 0 #8d8776, inset 2px 0 4px rgba(0, 0, 0, 0.3);
-  }
-}
-
-.inf-icon {
-  width: 17px;
-  height: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  display: block;
-  margin: 0 auto;
-  overflow: visible;
-  transition: stroke 0.15s;
-}
-
-/* ---------- 11. DARK-MODE KNOB AND ∞ BUTTON BECOME SIDE BUTTONS TOO (desktop only) ---------- */
-@media (min-width: 701px) {
-
-  html {
-    --side-h: 34px;       /* height of each side button (matches the power button) */
-    --side-gap: 14px;     /* space between the side buttons */
-  }
-
-  #fx { position: relative; }          /* so its grip line can sit inside it */
-
-  /* normal state: how they change back when the screen turns on */
-  .knob,
-  #fx {
-    transition:
-      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
-      translate 0.45s ease 0.15s, width 0.45s ease 0.15s, height 0.45s ease 0.15s,
-      border-radius 0.45s ease 0.15s, font-size 0.25s ease 0.15s;
-  }
-
-  .knob::after {
-    transition: background 0.2s ease, top 0.45s ease 0.15s, height 0.45s ease 0.15s;
-  }
-
-  /* the ∞ button gets a grip line (hidden until it's a side button) */
-  #fx::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 2px;
-    height: 14px;
-    margin: -7px 0 0 -1px;
-    background: currentColor;          /* blue = animation on, black = off */
-    opacity: 0;
-    border-radius: 2px;
-    transition: opacity 0.25s ease;
-  }
-
-  /* off: the controls row stays put (undoes the "tuck away" from section 8) */
-  html.off .controls,
-  html.shutting .controls {
-    translate: 0 0;
-    visibility: visible;
-  }
-
-  /* both buttons narrow into side tabs, like the power button */
-  html.off .knob,
-  html.shutting .knob,
-  html.off #fx,
-  html.shutting #fx {
-    width: var(--side-w);
-    height: var(--side-h);
-    border-radius: 3px 8px 8px 3px;
-    box-shadow: 3px 0 0 #8d8776, 5px 2px 5px rgba(0, 0, 0, 0.3);
-    transition:
-      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
-      translate 0.45s ease, width 0.45s ease, height 0.45s ease,
-      border-radius 0.45s ease, font-size 0.25s ease;
-  }
-
-  /* ...and slide out to the casing's edge, stacked under the power button */
-  html.off .knob,
-  html.shutting .knob {
-    translate: calc(var(--out) - 24px) 0;
-  }
-
-  html.off #fx,
-  html.shutting #fx {
-    translate: calc(var(--out) - 34px - var(--side-w)) calc(var(--side-h) + var(--side-gap));
-    font-size: 0;                      /* the ∞ shrinks away */
-  }
-
-  /* the knob's red/black line and the ∞ button's grip line settle in the middle */
+   /* the knob's line and the animation button's grip line settle in the middle */
   html.off .knob::after,
   html.shutting .knob::after {
-    top: calc((var(--side-h) - 14px) / 2.15);
+    top: calc((var(--side-h) - 2px - 14px) / 2);   /* 9px: centred inside the 1px borders */
+    width: 2px;                                    /* matches the other two grip lines */
     height: 14px;
-    transition: background 0.2s ease, top 0.45s ease, height 0.45s ease;
+    margin-left: -1px;
+    border-radius: 0;
+    transition:
+      background 0.2s ease, top 0.45s ease, height 0.45s ease,
+      width 0.45s ease, margin-left 0.45s ease, border-radius 0.45s ease;
   }
 
   html.off #fx::after,
@@ -1533,40 +1197,250 @@ html.shutting #panel::after {
     opacity: 1;
   }
 
-  /* pressed: pushes in toward the screen (left) instead of down */
-  html.off .knob:active,
-  html.off .knob.pressed,
-  html.off #fx:active,
-  html.off #fx.pressed {
-    transform: translateX(-2px);
-    box-shadow: 1px 0 0 #8d8776, inset 2px 0 4px rgba(0, 0, 0, 0.3);
-  }
-}
-
-/* ---------- 12. THE ∞ FADES OUT WHEN THE BUTTON BECOMES A SIDE TAB (desktop only) ---------- */
-@media (min-width: 701px) {
-
-  /* normal state: fades back in just after the boot flash */
-  .inf-icon {
-    transition: opacity 0.25s ease 0.15s, stroke 0.15s;
-  }
-
-  /* off: the ∞ fades away, leaving just the grip line */
   html.off .inf-icon,
   html.shutting .inf-icon {
     opacity: 0;
     transition: opacity 0.2s ease, stroke 0.15s;
   }
+
+  /* pressed: pushes in toward the screen (left) instead of down */
+  html.off #power:active,
+  html.off .knob:active,
+  html.off .knob.pressed,
+  html.off #fx:active,
+  html.off #fx.pressed {
+    transform: translateX(-2px);
+    box-shadow: 1px 0 0 var(--edge), inset 2px 0 4px rgba(0, 0, 0, 0.3);
+  }
 }
 
-/* ---------- 13. KNOB THE SAME SIZE AS THE OTHER BUTTONS ---------- */
 
-/* the knob is a <span>, so make it measure its border inside its size like the <button>s do */
-.knob { box-sizing: border-box; }
+/* ---------- 10. DARK MODE ---------- */
 
-@media (min-width: 701px) {
+/* the web page behind the monitor */
+.dark body {
+  background: #000000;
+  color: #d8d8d8;
+}
+
+/* casing goes silvery grey */
+.dark #monitor {
+  background: linear-gradient(160deg, #b8bcc2 0%, #8d9197 100%);
+  border-color: #4a4d52;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.25),
+    0 10px 0 #5f6368,
+    0 16px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* screen goes black, with a soft phosphor glow on the text */
+.dark #page {
+  background: #000000;
+  color: #d8d8d8;
+  text-shadow: 0 0 5px rgba(157, 184, 255, 0.25);
+}
+
+.dark #page h1,
+.dark #page h2 {
+  color: #e8e8e8;
+  text-shadow: 0 0 8px rgba(157, 184, 255, 0.45);
+}
+
+.dark #page h2 {
+  border-bottom-color: var(--dim);
+}
+
+.dark #page a {
+  color: var(--glow);
+}
+
+.dark #page #footer {
+  border-top-color: var(--dim);
+}
+
+.dark #header {
+  background: var(--navy);
+}
+
+.dark marquee {
+  background: #3a3410;
+  border-color: #e8e8e8;
+  color: #f0e6a0;
+}
+
+/* back button + drawers: muted gold */
+.dark #page .back a,
+.dark #page .drawers a {
+  color: #111;
+  background: var(--gold);
+  border-color: var(--dim);
+}
+
+.dark #page .back a {
+  box-shadow: 0 3px 0 var(--dim);
+}
+
+.dark #page .drawers a {
+  box-shadow: 0 4px 0 var(--dim);
+}
+
+.dark #page .back a:hover,
+.dark #page .drawers a:hover {
+  color: #eee;
+  background: var(--dark-hover);
+}
+
+.dark #page .back a:active,
+.dark #page .back a.pressed,
+.dark #page .drawers a.pressed {
+  box-shadow: 0 1px 0 var(--dim);
+}
+
+/* cards */
+.dark #page .card {
+  background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(157, 184, 255, 0.1));
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.4),
+    0 4px 0 rgba(255, 255, 255, 0.15);
+}
+
+.dark #page a.card-view {
+  color: var(--ink);
+}
+
+/* gallery + shelf covers */
+html.dark .gallery figure {
+  background: #111;
+  border-color: var(--dim);
+  box-shadow: 3px 3px 0 var(--dim);
+}
+
+html.dark .item .cover {
+  background: var(--navy);
+  border-color: var(--dim);
+  box-shadow: 3px 3px 0 var(--dim);
+}
+
+/* binder: gold tabs, dark sheet */
+html.dark .binder label {
+  color: #111;
+  background: var(--gold);
+  border-color: var(--dim);
+}
+
+html.dark .binder label:hover {
+  color: #eee;
+  background: var(--dark-hover);
+}
+
+html.dark .binder input:checked + label,
+html.dark .binder .sheet {
+  color: #eee;
+  background: var(--dark-hover);
+}
+
+html.dark .binder .sheet {
+  border-color: var(--dim);
+  box-shadow: 0 4px 0 var(--dim);
+}
+
+/* guestbook */
+.dark .guestbook input[type="text"],
+.dark .guestbook textarea {
+  background: #111;
+  color: #e8e8e8;
+  border-color: var(--dim);
+}
+
+.dark .guestbook button {
+  background: var(--navy);
+  color: #e8e8e8;
+  border-color: var(--dim);
+}
+
+.dark .guestbook button:hover {
+  background: #2a3a5a;
+}
+
+.dark .entry {
+  border-bottom-color: var(--dim);
+}
+
+
+/* ---------- 11. PHONES ---------- */
+
+@media (max-width: 700px) {
+  :root { --tuck: 0 -140px; }            /* keys sit below the screen, so slide up */
+
+  body {
+    padding: 12px 8px;
+  }
+
+  h1,
+  .tagline {
+    letter-spacing: 0.08em;
+  }
+
+  #monitor {
+    flex-direction: column;
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  #page {
+    height: 70vh;
+  }
+
+  #panel {
+    width: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  #panel a {
+    flex: 1 1 70px;
+    padding: 10px 4px;
+  }
+
+  #power,
   .knob {
-    width: 34px;          /* same as the power button (was 38px) */
-    height: 34px;
+    flex: none;
+  }
+
+  .light {
+    display: none;
+  }
+
+  .gallery {
+    columns: 1;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ---------- 12. REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  #page,
+  #bezel::before,
+  #osd,
+  html.dark:not(.off):not(.shutting) .light,
+  html:not(.dark):not(.off):not(.shutting) .light {
+    animation: none;
+  }
+
+  #panel a,
+  .controls,
+  #panel::after {
+    transition: none !important;
   }
 }
