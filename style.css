@@ -62,6 +62,17 @@
   font-style: normal;
 }
 
+/*WEBSITE PREREQUISITE*/
+
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 
 /* ---------- 2. BASE PAGE ---------- */
 
