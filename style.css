@@ -1446,3 +1446,125 @@ html.shutting #panel::after {
   overflow: visible;
   transition: stroke 0.15s;
 }
+
+/* ---------- 11. DARK-MODE KNOB AND ∞ BUTTON BECOME SIDE BUTTONS TOO (desktop only) ---------- */
+@media (min-width: 701px) {
+
+  html {
+    --side-h: 34px;       /* height of each side button (matches the power button) */
+    --side-gap: 14px;     /* space between the side buttons */
+  }
+
+  #fx { position: relative; }          /* so its grip line can sit inside it */
+
+  /* normal state: how they change back when the screen turns on */
+  .knob,
+  #fx {
+    transition:
+      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
+      translate 0.45s ease 0.15s, width 0.45s ease 0.15s, height 0.45s ease 0.15s,
+      border-radius 0.45s ease 0.15s, font-size 0.25s ease 0.15s;
+  }
+
+  .knob::after {
+    transition: background 0.2s ease, top 0.45s ease 0.15s, height 0.45s ease 0.15s;
+  }
+
+  /* the ∞ button gets a grip line (hidden until it's a side button) */
+  #fx::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 14px;
+    margin: -7px 0 0 -1px;
+    background: currentColor;          /* blue = animation on, black = off */
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  /* off: the controls row stays put (undoes the "tuck away" from section 8) */
+  html.off .controls,
+  html.shutting .controls {
+    translate: 0 0;
+    visibility: visible;
+  }
+
+  /* both buttons narrow into side tabs, like the power button */
+  html.off .knob,
+  html.shutting .knob,
+  html.off #fx,
+  html.shutting #fx {
+    width: var(--side-w);
+    height: var(--side-h);
+    border-radius: 3px 8px 8px 3px;
+    box-shadow: 3px 0 0 #8d8776, 5px 2px 5px rgba(0, 0, 0, 0.3);
+    transition:
+      background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease,
+      translate 0.45s ease, width 0.45s ease, height 0.45s ease,
+      border-radius 0.45s ease, font-size 0.25s ease;
+  }
+
+  /* ...and slide out to the casing's edge, stacked under the power button */
+  html.off .knob,
+  html.shutting .knob {
+    translate: calc(var(--out) - 24px) 0;
+  }
+
+  html.off #fx,
+  html.shutting #fx {
+    translate: calc(var(--out) - 34px - var(--side-w)) calc(var(--side-h) + var(--side-gap));
+    font-size: 0;                      /* the ∞ shrinks away */
+  }
+
+  /* the knob's red/black line and the ∞ button's grip line settle in the middle */
+  html.off .knob::after,
+  html.shutting .knob::after {
+    top: calc((var(--side-h) - 14px) / 2);
+    height: 14px;
+    transition: background 0.2s ease, top 0.45s ease, height 0.45s ease;
+  }
+
+  html.off #fx::after,
+  html.shutting #fx::after {
+    opacity: 1;
+  }
+
+  /* pressed: pushes in toward the screen (left) instead of down */
+  html.off .knob:active,
+  html.off .knob.pressed,
+  html.off #fx:active,
+  html.off #fx.pressed {
+    transform: translateX(-2px);
+    box-shadow: 1px 0 0 #8d8776, inset 2px 0 4px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ---------- 12. THE ∞ FADES OUT WHEN THE BUTTON BECOMES A SIDE TAB (desktop only) ---------- */
+@media (min-width: 701px) {
+
+  /* normal state: fades back in just after the boot flash */
+  .inf-icon {
+    transition: opacity 0.25s ease 0.15s, stroke 0.15s;
+  }
+
+  /* off: the ∞ fades away, leaving just the grip line */
+  html.off .inf-icon,
+  html.shutting .inf-icon {
+    opacity: 0;
+    transition: opacity 0.2s ease, stroke 0.15s;
+  }
+}
+
+/* ---------- 13. KNOB THE SAME SIZE AS THE OTHER BUTTONS ---------- */
+
+/* the knob is a <span>, so make it measure its border inside its size like the <button>s do */
+.knob { box-sizing: border-box; }
+
+@media (min-width: 701px) {
+  .knob {
+    width: 34px;          /* same as the power button (was 38px) */
+    height: 34px;
+  }
+}
