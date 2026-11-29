@@ -107,20 +107,30 @@
       });
     }
 
-        // ---- phones: the side tab opens and closes the menu drawer ----
+          // ---- phones: the side tab opens and closes the menu drawer ----
     var tab = document.getElementById('tab');
     var drawer = document.getElementById('panel');
     if (tab && drawer) {
-      function setMenu(open) {
+      var setMenu = function (open) {
         root.classList.toggle('menu-open', open);
         tab.setAttribute('aria-expanded', open ? 'true' : 'false');
-      }
+      };
+
       tab.addEventListener('click', function () {
         setMenu(!root.classList.contains('menu-open'));
       });
-      // tapping the page outside the drawer closes it
+
+      // choosing any key in the drawer (nav, power, dark mode knob, ∞) closes it
+      drawer.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, .knob')) setMenu(false);
+      });
+      drawer.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.knob')) setMenu(false);
+      });
+
+      // tapping the page outside the drawer or tab closes it
       document.addEventListener('click', function (e) {
-        if (root.classList.contains('menu-open') && !drawer.contains(e.target) && e.target !== tab) setMenu(false);
+        if (root.classList.contains('menu-open') && !drawer.contains(e.target) && !tab.contains(e.target)) setMenu(false);
       });
     }
 

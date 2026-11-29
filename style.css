@@ -1507,8 +1507,7 @@ html.dark .binder .sheet {
     border-right: 0;
     border-radius: 10px 0 0 10px;
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), -3px 3px 6px rgba(0, 0, 0, 0.3);
-    transition: right 0.3s ease;
-  }
+    transition: transform 0.3s ease;  }
 
   /* three grip lines */
   #tab::before {
@@ -1552,13 +1551,12 @@ html.dark .binder .sheet {
     opacity: 0;
     transition: opacity 0.35s ease;
   }
-}
 
   /* stop the rubber-band bounce, and make whatever is behind the page match it */
   html { overscroll-behavior-y: none; }
   html.off,
   html.off body { background: #0b0c0d; }
-
+}
 /* ---------- 12. REDUCED MOTION ---------- */
 
 @media (prefers-reduced-motion: reduce) {
