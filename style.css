@@ -109,7 +109,7 @@ body {
   position: absolute;
   left: 50%;
   top: 5px;
-  width: 3px;
+  width: 2px;
   height: 11px;
   margin-left: -1.5px;
   background: #a62a22;
@@ -416,6 +416,7 @@ html.dark .gallery figure {
   width: 2px;
   height: 9px;
   margin-left: -1px;
+  border-radius: 3px;
   background: #192029;
 }
 
@@ -1481,6 +1482,7 @@ html.shutting #panel::after {
     margin: -7px 0 0 -1px;
     background: currentColor;          /* blue = animation on, black = off */
     opacity: 0;
+    border-radius: 2px;
     transition: opacity 0.25s ease;
   }
 
@@ -1521,7 +1523,7 @@ html.shutting #panel::after {
   /* the knob's red/black line and the ∞ button's grip line settle in the middle */
   html.off .knob::after,
   html.shutting .knob::after {
-    top: calc((var(--side-h) - 14px) / 2);
+    top: calc((var(--side-h) - 14px) / 2.15);
     height: 14px;
     transition: background 0.2s ease, top 0.45s ease, height 0.45s ease;
   }
