@@ -134,7 +134,7 @@
       });
     }
 
-    // ---- links that change page: show the press, play the TV "channel change", then go ----
+      // ---- links that change page: show the press, play the TV "channel change", then go ----
     var keys = document.querySelectorAll('#panel a, .drawers a, .back a');
     for (var i = 0; i < keys.length; i++) {
       keys[i].addEventListener('click', function (e) {
@@ -145,11 +145,11 @@
         e.preventDefault();
         link.classList.add('pressed');
         var tv = !root.classList.contains('off') && !reduceMotion;
-        if (tv) root.classList.add('leaving');                         // starts the CSS screen-collapse
+        if (tv) root.classList.add('leaving');
         var phone = window.matchMedia('(max-width: 700px), (max-height: 500px)').matches;
         root.classList.remove('menu-open');   // tuck the drawer away as the page fades
-        var phone = window.matchMedia('(max-width: 700px), (max-height: 500px)').matches;
-        root.classList.remove('menu-open');   // tuck the drawer away as the page fades
-        setTimeout(function () { window.location.href = link.href; }, tv ? (phone ? 420 : 320) : 150);    }
-  });
-})();
+        setTimeout(function () { window.location.href = link.href; }, tv ? (phone ? 420 : 320) : 150);
+      });   // closes the click handler
+    }       // closes the for loop
+  });       // closes DOMContentLoaded
+})();       // closes the whole-file wrapper
