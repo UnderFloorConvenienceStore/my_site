@@ -138,7 +138,8 @@
         if (tv) root.classList.add('leaving');                         // starts the CSS screen-collapse
         var phone = window.matchMedia('(max-width: 700px), (max-height: 500px)').matches;
         root.classList.remove('menu-open');   // tuck the drawer away as the page fades
-        setTimeout(function () { window.location.href = link.href; }, tv ? (phone ? 420 : 320) : 150);      });
-    }
+        var phone = window.matchMedia('(max-width: 700px), (max-height: 500px)').matches;
+        root.classList.remove('menu-open');   // tuck the drawer away as the page fades
+        setTimeout(function () { window.location.href = link.href; }, tv ? (phone ? 420 : 320) : 150);    }
   });
 })();
